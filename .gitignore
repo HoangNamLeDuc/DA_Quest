@@ -1,1 +1,8 @@
 __pycache__/
+*.pyc
+notes/
+[Pp]art-[12].md
+PLAN.md
+trial.csv
+.env
+.env.*
