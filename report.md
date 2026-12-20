@@ -15,3 +15,16 @@
 **Can I trust each field?** #7's latitude (−92.253425) rules out both adjacent trip estimates. #9's IP (156.33.341.9) is invalid, yet the 1,091 km/h from #8 survives. Neither error changes my call.
 
 **Would I freeze Minh's card?** No. His only link to Thao is weak. #4 and #15 share an IP two days apart, possibly through a VPN. No direct link to Lan. All five payments use his usual ID. His fastest leg averages 509 km/h, plausible for a flight. I'd verify the booking first. We don't know whether #15 came before the freeze.
+
+## Which 300 payments would I review?
+
+| Rule | Precision | Recall | Confirmed cases reviewed |
+|---|---:|---:|---:|
+| A | 150/1,500 = 10% | 150/200 ≈ 75% | 30 expected in 300 random picks |
+| B | 90/250 = 36% | 90/200 ≈ 45% | 90 in 250 reviews |
+
+**Why B first?** I can review all of B but only a fifth of A. I'd run both and fill the last 50 slots from A after removing duplicates. I'd check overlap and switch if A's ranked top 300 consistently beat this mix.
+
+**Are the labels reliable?** Lan reported Apple. Did she recognise Steam? Small charges may go unreported, favouring B because it targets larger payments.
+
+**What could both miss?** A familiar device with matching IP and GPS countries. On the same account and device, flag ≥1 million VND after at least three payments of 1–20,000 VND in 20 minutes. Only #20 triggers. At 18 minutes it disappears. These thresholds need fresh data. A gamer buying an upgrade could trigger it. A fraud ring could wait longer.

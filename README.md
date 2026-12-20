@@ -21,3 +21,13 @@ To try another transaction, copy `transactions.csv` to `trial.csv`, keep the hea
 - [The SQLite query](devices.sql) runs in memory. It finds one ID used by two customers. IDs are compared as strings after trimming spaces. A shared ID alone cannot identify a person.
 
 The report uses the whole September extract unless it specifies an earlier cutoff. The verdicts are provisional judgments.
+
+## Try the payment signal
+
+Run `python burst.py`. At 20 minutes, #17–19 explain the alert on #20. At 18 minutes, #17 falls outside the window. The script skips all copies of duplicate IDs across the file, so a later duplicate can change earlier results.
+
+Append this example to `trial.csv` and run `python burst.py trial.csv`. The 18-minute window now catches #20.
+
+```csv
+22,Lan,2020-09-19 20:43,20000,Steam,38.897300,-77.037500,156.33.242.11,A8:20:66:58:8D:41
+```
