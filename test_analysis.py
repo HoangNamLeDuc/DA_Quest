@@ -1,6 +1,6 @@
 import unittest
 
-from analysis import HERE, check_timelines, format_gap, read_csv
+from analysis import HERE, check_timelines, format_gap, read_csv, shared_devices
 
 
 def make_row(tx_id, **overrides):
@@ -60,6 +60,7 @@ class TimeMVPTests(unittest.TestCase):
         results = {r["id"]: r for r in check_timelines(rows, {"Lan"})}
         self.assertEqual(results["2"]["gap_minutes"], 0.0)
         self.assertIn("time_tie", results["2"]["issues"])
+        self.assertIsNone(results["2"]["speed_kmh"])
 
     def test_invalid_id_amount_and_vendor_flagged(self):
         rows = [
@@ -85,7 +86,13 @@ class TimeMVPTests(unittest.TestCase):
         customers = {r["customer"].strip() for r in read_csv(HERE / "customers.csv")}
         results = {r["id"]: r for r in check_timelines(rows, customers)}
         self.assertEqual(len(results), 21)
-        self.assertTrue(all(not r["issues"] for r in results.values()))
+        issues = {i: r["issues"] for i, r in results.items() if r["issues"]}
+        self.assertEqual(issues, {"7": ["latitude"], "9": ["ip"]})
+        self.assertIsNone(results["7"]["distance_km"])
+        self.assertEqual(results["8"]["prev_id"], "7")
+        self.assertIsNone(results["8"]["speed_kmh"])
+        self.assertAlmostEqual(results["9"]["speed_kmh"], 1091.34, places=2)
+        self.assertAlmostEqual(results["3"]["distance_km"], 13361.56, places=2)
         self.assertEqual(results["3"]["gap_minutes"], 526.0)
         self.assertEqual(results["9"]["gap_minutes"], 796.0)
         self.assertEqual(results["12"]["gap_minutes"], 715.0)
@@ -94,6 +101,36 @@ class TimeMVPTests(unittest.TestCase):
         self.assertEqual(results["19"]["gap_minutes"], 3.0)
         self.assertEqual(results["20"]["gap_minutes"], 14.0)
         self.assertEqual(results["21"]["gap_minutes"], 685.0)
+
+    def test_thao_without_one_payment(self):
+        rows = read_csv(HERE / "transactions.csv")
+        for skip, before, after, speed in [("2", "1", "3", 175), ("3", "2", "4", 69)]:
+            with self.subTest(skip=skip):
+                sample = [r for r in rows if r["customer"] == "Thao" and r["id"] != skip]
+                result = check_timelines(sample, {"Thao"})
+                trip = next(r for r in result if r["id"] == after)
+                self.assertEqual(trip["prev_id"], before)
+                self.assertEqual(round(trip["speed_kmh"]), speed)
+
+    def test_invalid_position_and_device(self):
+        rows = [make_row(1, latitude="-90", longitude="180"),
+                make_row(2, latitude="nan", longitude="181", device="")]
+        first, second = check_timelines(rows, {"Lan"})
+        self.assertEqual(first["issues"], [])
+        self.assertCountEqual(second["issues"], ["latitude", "longitude", "device format"])
+
+    def test_one_degree_on_equator_in_two_hours(self):
+        rows = [make_row(1, latitude="0", longitude="0"),
+                make_row(2, latitude="0", longitude="1", time="2020-09-01 12:01")]
+        trip = check_timelines(rows, {"Lan"})[1]
+        self.assertAlmostEqual(trip["distance_km"], 111.195, places=3)
+        self.assertAlmostEqual(trip["speed_kmh"], 55.597, places=3)
+
+    def test_repeated_payments_do_not_count_as_different_people(self):
+        rows = [make_row(1), make_row(2)]
+        self.assertEqual(shared_devices(rows), [])
+        rows.append(make_row(3, customer="Minh"))
+        self.assertEqual(shared_devices(rows)[0][1], 2)
 
 
 if __name__ == "__main__":
