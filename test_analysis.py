@@ -19,7 +19,7 @@ def make_row(tx_id, **overrides):
     return row
 
 
-class TimeMVPTests(unittest.TestCase):
+class AnalysisTests(unittest.TestCase):
     def test_sorts_unsorted_rows_per_customer(self):
         rows = [
             make_row(2, time="2020-09-01 10:20"),

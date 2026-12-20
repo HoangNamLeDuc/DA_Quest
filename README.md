@@ -1,10 +1,10 @@
 # Who made the September payments?
 
-[Investigation](report.md) · [Decisions for all 21 payments](appendix.md)
+[Case study PDF](case-study.pdf) · [Investigation](report.md) · [Decisions for all 21 payments](appendix.md)
 
 ## Run the checks
 
-From this directory, use Python 3.11 with the standard library.
+From this directory, use Python 3 (tested on 3.11) with the standard library.
 
 ```sh
 python analysis.py
@@ -31,3 +31,5 @@ Append this example to `trial.csv` and run `python burst.py trial.csv`. The 18-m
 ```csv
 22,Lan,2020-09-19 20:43,20000,Steam,38.897300,-77.037500,156.33.242.11,A8:20:66:58:8D:41
 ```
+
+Part 3 describes a proposed agent. No API key or live model is needed.
